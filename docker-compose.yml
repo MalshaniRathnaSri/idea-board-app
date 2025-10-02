@@ -7,11 +7,15 @@ services:
       POSTGRES_DB: ideaboard
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - ./backend/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./backend/seed.sql:/docker-entrypoint-initdb.d/seed.sql
     ports:
       - "5432:5432"
 
   backend:
     build: ./backend
+    container_name: backend
+    restart: always
     ports:
       - "5000:5000"
     depends_on:
@@ -22,15 +26,20 @@ services:
       DB_PASSWORD: postgres
       DB_NAME: ideaboard
       DB_PORT: 5432
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
 
   frontend:
     build: ./frontend
+    container_name: frontend
+    restart: always
     ports:
       - "3000:3000"
     depends_on:
       - backend
     environment:
-      NEXT_PUBLIC_API_URL: http://localhost:5000
+      NEXT_PUBLIC_API_URL: http://backend:5000
     volumes:
       - ./frontend:/app
       - /app/node_modules

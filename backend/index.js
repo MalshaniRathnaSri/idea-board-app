@@ -17,9 +17,7 @@ const pool = new Pool({
   port: process.env.DB_PORT,
 });
 
-app.get('/', (req, res) => {
-  res.send('Backend is running');
-});
+app.get('/', (req, res) => res.send('Backend is running'));
 
 app.get('/api/ideas', async (req, res) => {
   try {
@@ -33,12 +31,8 @@ app.get('/api/ideas', async (req, res) => {
 app.post('/api/ideas', async (req, res) => {
   const { text } = req.body;
   if (!text || text.length > 280) return res.status(400).json({ error: 'Invalid text' });
-
   try {
-    const result = await pool.query(
-      'INSERT INTO ideas (text) VALUES ($1) RETURNING *',
-      [text]
-    );
+    const result = await pool.query('INSERT INTO ideas (text) VALUES ($1) RETURNING *', [text]);
     res.json(result.rows[0]);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -59,6 +53,4 @@ app.post('/api/ideas/:id/upvote', async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
